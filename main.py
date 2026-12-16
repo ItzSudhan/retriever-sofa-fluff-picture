@@ -1,40 +1,49 @@
-"""Write the contest entry: a hand-drawn SVG cartoon, pre-rendered to PNG.
+#!/usr/bin/env python3
+"""Sofa Fluff Denial entry: the haloed golden retriever in the burst cushion.
 
-The picture is authored as vector art in art/scene.svg and rendered once to
-art/entry.png (1024x1024). This program copies those exact bytes to the output
-directory, so every run is deterministic and needs no network or extra packages.
+The cartoon is drawn by hand in art/scene.svg and was rendered once to
+art/entry.png. This script reads that PNG, makes sure it is the square
+1024x1024 picture the contest expects, and writes it to the output folder
+as entry.png. Standard library only, no network, same bytes every run.
 """
 import os
-import shutil
 import struct
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SOURCE = os.path.join(HERE, "art", "entry.png")
-LIMIT = 1024 * 1024
+REPO_DIR = os.path.dirname(os.path.abspath(__file__))
+HALO_DOG_PNG = os.path.join(REPO_DIR, "art", "entry.png")
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+EXPECTED_SIDE = 1024
 
 
-def check_png(path):
-    with open(path, "rb") as f:
-        data = f.read()
-    if data[:8] != b"\x89PNG\r\n\x1a\n":
-        raise SystemExit("entry is not a PNG")
-    width, height = struct.unpack(">II", data[16:24])
-    if (width, height) != (1024, 1024):
-        raise SystemExit("entry must be 1024x1024, got %dx%d" % (width, height))
-    if len(data) > LIMIT:
-        raise SystemExit("entry is larger than 1 MiB")
-    if not data.endswith(b"IEND\xaeB`\x82"):
-        raise SystemExit("entry PNG is truncated")
+def read_halo_dog_picture(path):
+    """Return the raw PNG bytes of the retriever cartoon."""
+    with open(path, "rb") as handle:
+        return handle.read()
+
+
+def png_dimensions(picture_bytes):
+    """Read width and height from the PNG's IHDR chunk."""
+    if not picture_bytes.startswith(PNG_MAGIC):
+        raise ValueError("art/entry.png is not a PNG file")
+    if picture_bytes[12:16] != b"IHDR":
+        raise ValueError("art/entry.png has no IHDR chunk where expected")
+    return struct.unpack(">II", picture_bytes[16:24])
 
 
 def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    check_png(SOURCE)
-    target = os.path.join(out_dir, "entry.png")
-    shutil.copyfile(SOURCE, target)
-    print("wrote %s (%d bytes)" % (target, os.path.getsize(target)))
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    picture = read_halo_dog_picture(HALO_DOG_PNG)
+
+    width, height = png_dimensions(picture)
+    if (width, height) != (EXPECTED_SIDE, EXPECTED_SIDE):
+        raise ValueError("expected 1024x1024, found %dx%d" % (width, height))
+
+    os.makedirs(output_dir, exist_ok=True)
+    entry_path = os.path.join(output_dir, "entry.png")
+    with open(entry_path, "wb") as handle:
+        handle.write(picture)
+    print("halo retriever written to %s (%d bytes)" % (entry_path, len(picture)))
     return 0
 
 
