@@ -13,7 +13,9 @@ import sys
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
 HALO_DOG_PNG = os.path.join(REPO_DIR, "art", "entry.png")
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+PNG_END = b"IEND\xaeB`\x82"
 EXPECTED_SIDE = 1024
+MAX_BYTES = 1024 * 1024  # the scorer's 1 MiB limit
 
 
 def read_halo_dog_picture(path):
@@ -31,13 +33,26 @@ def png_dimensions(picture_bytes):
     return struct.unpack(">II", picture_bytes[16:24])
 
 
-def main():
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    picture = read_halo_dog_picture(HALO_DOG_PNG)
-
+def check_halo_dog_picture(picture):
+    """Raise ValueError with a plain message if the scorer would reject it."""
     width, height = png_dimensions(picture)
     if (width, height) != (EXPECTED_SIDE, EXPECTED_SIDE):
         raise ValueError("expected 1024x1024, found %dx%d" % (width, height))
+    if len(picture) > MAX_BYTES:
+        raise ValueError("picture is %d bytes, over the 1 MiB (%d byte) limit"
+                         % (len(picture), MAX_BYTES))
+    if not picture.endswith(PNG_END):
+        raise ValueError("art/entry.png is cut short (no IEND chunk at the end)")
+
+
+def main():
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    try:
+        picture = read_halo_dog_picture(HALO_DOG_PNG)
+        check_halo_dog_picture(picture)
+    except (OSError, ValueError) as problem:
+        sys.stderr.write("cannot write the halo retriever entry: %s\n" % problem)
+        return 1
 
     os.makedirs(output_dir, exist_ok=True)
     entry_path = os.path.join(output_dir, "entry.png")
