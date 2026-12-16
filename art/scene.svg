@@ -171,8 +171,7 @@
       <path id="tail" d="M628 770 C690 740, 740 680, 770 600 C778 578, 806 576, 812 600 Q 826 612 816 630 Q 826 646 810 656 Q 814 674 796 680 C 770 740, 700 790, 630 800 Z"/>
     </defs>
     <g stroke-linejoin="round" stroke-linecap="round">
-      <use href="#tail" transform="rotate(-24 630 785)" fill="#F2B865" fill-opacity="0.4" stroke="#3F2A22" stroke-opacity="0.45" stroke-width="4" stroke-dasharray="10 8"/>
-      <use href="#tail" transform="rotate(22 630 785)" fill="#F2B865" fill-opacity="0.4" stroke="#3F2A22" stroke-opacity="0.45" stroke-width="4" stroke-dasharray="10 8"/>
+      <use href="#tail" transform="rotate(26 630 785)" fill="#F2B865" fill-opacity="0.4" stroke="#3F2A22" stroke-opacity="0.45" stroke-width="4" stroke-dasharray="10 8"/>
       <use href="#tail" fill="url(#fur)" stroke="#3F2A22" stroke-width="6"/>
       <path d="M800 604 q-10 24 -26 38 M806 636 q-12 18 -30 28 M790 664 q-12 12 -28 16" fill="none" stroke="#B5701F" stroke-width="3.5"/>
     </g>
@@ -254,11 +253,14 @@
       <!-- prim little smile -->
       <path d="M512 368 L512 384" stroke="#3F2A22" stroke-width="5" stroke-linecap="round"/>
       <path d="M488 384 C498 396, 508 394, 512 384 C516 394, 526 396, 536 384" fill="none" stroke="#3F2A22" stroke-width="5" stroke-linecap="round"/>
+      <!-- one wisp of stuffing still stuck to the saintly chin -->
+      <use href="#puffC" transform="translate(540 418) scale(0.75)"/>
     </g>
 
     <!-- HALO made of stuffing -->
     <ellipse cx="512" cy="222" rx="120" ry="60" fill="url(#haloGlow)"/>
-    <ellipse cx="512" cy="222" rx="78" ry="20" fill="none" stroke="#FFD84A" stroke-width="5" opacity="0.8"/>
+    <ellipse cx="512" cy="222" rx="82" ry="22" fill="none" stroke="#3F2A22" stroke-width="14"/>
+    <ellipse cx="512" cy="222" rx="82" ry="22" fill="none" stroke="#FFD84A" stroke-width="8"/>
     <use href="#puffC" transform="translate(440 222) scale(1.3)"/>
     <use href="#puffC" transform="translate(584 222) scale(1.3)"/>
     <use href="#puffC" transform="translate(470 238) scale(1.3)"/>
